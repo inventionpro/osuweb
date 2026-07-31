@@ -186,7 +186,7 @@ function showTopBar(show) {
 /* -- Main Page -- */
 const MainPage = document.getElementById('page-main');
 
-// Seasonal main backgrounds
+// Main backgrounds
 const BGMainChangeInterval = 3 * 60 * 1000; // 3 Minutes
 const BGMainUnfocusTimeout = 6 * 1000; // 6 Seconds
 window.sbgs = [];
@@ -195,9 +195,8 @@ let SBGcache = new Map();
 function newSeasonalBg() {
   if (window.sbgs.length<1) return;
   let rand = LastBgIndex;
-  while (rand===LastBgIndex&&window.sbgs.length>1) {
-    rand = Math.floor(Math.random()*window.sbgs.length);
-  }
+  while (rand===LastBgIndex&&window.sbgs.length>1) rand = Math.floor(Math.random()*window.sbgs.length);
+  LastBgIndex = rand;
   let url = window.sbgs[rand].url;
   if (SBGcache.has(url)) {
     MainPage.style.backgroundImage = `url(${SBGcache.get(url)})`;
@@ -206,8 +205,14 @@ function newSeasonalBg() {
       .then(res=>{
         SBGcache.set(url, URL.createObjectURL(res));
         MainPage.style.backgroundImage = `url(${SBGcache.get(url)})`;
-      })
+      });
   }
+}
+function newRegularBg() {
+  let rand = LastBgIndex;
+  while (rand===LastBgIndex) rand = Math.floor(Math.random()*8);
+  LastBgIndex = rand;
+  MainPage.style.backgroundImage = `url(./assets/backgrounds/${rand}.jpg)`;
 }
 proxyfetch('https://osu.ppy.sh/api/v2/seasonal-backgrounds')
   .then(res=>{
@@ -215,6 +220,12 @@ proxyfetch('https://osu.ppy.sh/api/v2/seasonal-backgrounds')
     newSeasonalBg();
     setInterval(()=>{
       newSeasonalBg();
+    }, BGMainChangeInterval);
+  })
+  .catch(err=>{
+    newRegularBg();
+    setInterval(()=>{
+      newRegularBg();
     }, BGMainChangeInterval);
   });
 let SBGunfocustimeout = null;
