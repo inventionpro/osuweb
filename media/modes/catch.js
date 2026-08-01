@@ -59,3 +59,5 @@ window.modeHandelers[2] = (ctx, osu, time, delta)=>{
 window.modeInputHandelers[2] = (press, key)=>{
   window.gameplayData.pressed[key] = press;
 };
+
+window.modeConverters[0][2] = (osu)=>osu;

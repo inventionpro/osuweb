@@ -3,6 +3,7 @@ const BMSBack = BMSelectPage.querySelector('.back');
 const BMSList = BMSelectPage.querySelector('.list');
 const BMSListop = BMSelectPage.querySelector('.list-top');
 const BMSInfo = BMSelectPage.querySelector('.info');
+const BMShowConverted = document.getElementById('showConverted');
 
 function BMSelect(set, map) {
   let curSelectSet = BMSList.querySelector('.set[selected]');
@@ -81,7 +82,14 @@ function BMAdjust() {
 function BMShowList(sets) {
   BMSListop.querySelector('.search span').innerText = `${sets.length} matches`;
   BMSList.innerHTML = sets
-    .map(set=>`<div class="set" data-id="${set.id}" role="button" style="--cover:url(${set.cover.replace('list','cover')})">
+    .map(set=>{
+      let beatmaps = set.beatmaps
+        .filter((_,i)=>{
+          if (i===window.mode) return true;
+          return BMShowConverted.checked&&set.beatmaps.filter((_,i)=>set.beatmaps[i].length>0&&!!window.modeConverters[i][window.mode]).length>0;
+        })
+        .flat(1);
+      return `<div class="set" data-id="${set.id}" role="button" style="--cover:url(${set.cover.replace('list','cover')})">
     <b>${set.title}</b>
     <span style="font-size:85%">${set.artist}</span>
     <div class="binfo">
@@ -93,8 +101,8 @@ ${t.map(map=>`<span class="diff" style="--bg:${difficultySpectrumBG(map.difficul
     }).join('')}
   </div>
 </div>
-<div class="maps" data-parent="${set.id}" style="--count:${set.beatmaps[window.mode].length}">
-  ${set.beatmaps[window.mode].map(map=>`<div class="map" data-id="${map.id}" data-set="${set.id}" style="--tx:${difficultySpectrumTX(map.difficulty).hex()};--bg:${difficultySpectrumBG(map.difficulty).hex()}">
+<div class="maps" data-parent="${set.id}" style="--count:${beatmaps.length}">
+  ${beatmaps.map(map=>`<div class="map" data-id="${map.id}" data-set="${set.id}" style="--tx:${difficultySpectrumTX(map.difficulty).hex()};--bg:${difficultySpectrumBG(map.difficulty).hex()}">
   <svg width="14" height="14" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="6" y="6" width="116" height="116" rx="58" fill="none" stroke-width="12"/><rect x="23" y="23" width="82" height="82" rx="41"/></svg>
   <div>
     <span>${map.version}</span>
@@ -104,7 +112,8 @@ ${t.map(map=>`<span class="diff" style="--bg:${difficultySpectrumBG(map.difficul
     </div>
   </div>
 </div>`).join('')}
-</div>`)
+</div>`;
+    })
     .join('');
   if (BMSList.querySelector('.set')) BMSelect(BMSList.querySelector('.set'), BMSList.querySelector('.set + .maps .map'));
   BMSList.querySelectorAll('.set').forEach(set=>{
@@ -129,18 +138,26 @@ window.BMSelectOpen = ()=>{
   setreq.onsuccess = ()=>{
     let scrollbar = BMSelectPage.querySelector('.scrollbar');
     let sets = setreq.result
-      .filter(set=>set.beatmaps[window.mode].length);
+      .filter(set=>{
+        if (set.beatmaps[window.mode].length) return true;
+        return set.beatmaps.filter((_,i)=>set.beatmaps[i].length>0&&!!window.modeConverters[i][window.mode]).length>0;
+      });
     console.log(setreq.result, sets);
 
     let lastResults = '';
     let searchInput = BMSListop.querySelector('.search input');
     searchInput.oninput = ()=>{
       let query = searchInput.value.toLowerCase();
-      let newSet = sets.filter(set=>set.title.toLowerCase().includes(query));
+      let newSet = sets
+        .filter(set=>{
+          if (set.beatmaps[window.mode].length<1&&!BMShowConverted.checked) return false;
+          return set.title.toLowerCase().includes(query);
+        });
       if (lastResults===JSON.stringify(newSet)) return;
       lastResults = JSON.stringify(newSet);
       BMShowList(newSet);
     };
+    BMShowConverted.onchange = searchInput.oninput;
     searchInput.oninput();
 
     let top = 0;

@@ -473,9 +473,12 @@ svg {
   position: absolute;
   right: -1dvw;
   top: 0px;
+  display: flex;
+  gap: 5px;
+  flex-direction: column;
   width: 46dvw;
-  height: 16dvh;
-  padding: 8px 4px;
+  height: calc(16dvh + 5px);
+  padding: 8px 5px;
   padding-right: 2dvw;
   border-bottom-left-radius: 8px;
   background-color: #444d;
@@ -510,6 +513,40 @@ svg {
 }
 #page-bmselect .list-top .search svg {
   margin: 22.5px;
+}
+#page-bmselect .list-top .convert {
+  --color: #394246;
+  position: relative;
+  width: fit-content;
+  margin: 1px;
+  border-radius: 0.5rem;
+  background-color: var(--color);
+}
+#page-bmselect .list-top .convert::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 0.6rem;
+  background: linear-gradient(180deg, var(--color), color-mix(in oklab, var(--color) 75%, #fff));
+  z-index: -1;
+}
+#page-bmselect .list-top .convert:hover {
+  --color: #454f54;
+}
+#page-bmselect .list-top .convert:has(input:checked) {
+  color: #22282a;
+  --color: #66ccff;
+}
+#page-bmselect .list-top .convert:has(input:checked):hover {
+  --color: #7af5ff;
+}
+#page-bmselect .list-top .convert label {
+  cursor: pointer;
+  display: block;
+  padding: 7px;
+}
+#page-bmselect .list-top .convert input {
+  display: none;
 }
 #page-bmselect .list {
   position: absolute;

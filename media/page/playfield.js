@@ -5,6 +5,7 @@ let PFRun = false;
 
 window.modeHandelers = [];
 window.modeInputHandelers = [];
+window.modeConverters = [ [], [], [], [] ];
 window.gameplayData = {};
 window.gameplayConstants = {
   // Osu
