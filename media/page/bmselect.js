@@ -4,6 +4,16 @@ const BMSList = BMSelectPage.querySelector('.list');
 const BMSListop = BMSelectPage.querySelector('.list-top');
 const BMSInfo = BMSelectPage.querySelector('.info');
 const BMShowConverted = document.getElementById('showConverted');
+const BMSorting = document.getElementById('sorting');
+
+const BMSorters = {
+  artist: (a,b)=>a.artist.localeCompare(b.artist),
+  creator: (a,b)=>a.mappers.sort()[0].localeCompare(b.mappers.sort()[0]),
+  bpm: (a,b)=>Math.min(...a.beatmaps.flat(1).map(bm=>bm.bpm))-Math.min(...b.beatmaps.flat(1).map(bm=>bm.bpm)),
+  clasification: (a,b)=>new Date(b.ranked??0)-new Date(a.ranked??0),
+  send: (a,b)=>b.id-a.id,
+  title: (a,b)=>a.title.localeCompare(b.title),
+};
 
 function BMSelect(set, map) {
   let curSelectSet = BMSList.querySelector('.set[selected]');
@@ -152,7 +162,8 @@ window.BMSelectOpen = ()=>{
         .filter(set=>{
           if (set.beatmaps[window.mode].length<1&&!BMShowConverted.checked) return false;
           return set.title.toLowerCase().includes(query);
-        });
+        })
+        .sort(BMSorters[BMSorting.value]);
       if (lastResults===JSON.stringify(newSet)) return;
       lastResults = JSON.stringify(newSet);
       BMShowList(newSet);

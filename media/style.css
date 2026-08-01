@@ -477,10 +477,9 @@ svg {
   gap: 5px;
   flex-direction: column;
   width: 46dvw;
-  height: calc(16dvh + 5px);
-  padding: 8px 5px;
+  padding: 8px 5px 5px;
   padding-right: 2dvw;
-  border-bottom-left-radius: 8px;
+  border-bottom-left-radius: 0.6rem;
   background-color: #444d;
   box-sizing: border-box;
   z-index: 1001;
@@ -519,14 +518,14 @@ svg {
   position: relative;
   width: fit-content;
   margin: 1px;
-  border-radius: 0.5rem;
+  border-radius: 0.3rem;
   background-color: var(--color);
 }
 #page-bmselect .list-top .convert::before {
   content: "";
   position: absolute;
   inset: -1px;
-  border-radius: 0.6rem;
+  border-radius: 0.4rem;
   background: linear-gradient(180deg, var(--color), color-mix(in oklab, var(--color) 75%, #fff));
   z-index: -1;
 }
@@ -547,6 +546,36 @@ svg {
 }
 #page-bmselect .list-top .convert input {
   display: none;
+}
+#page-bmselect .list-top .filters div {
+  display: flex;
+  width: fit-content;
+  height: 34px;
+  border-radius: 0.5rem;
+  background-color: #22282a;
+}
+#page-bmselect .list-top .filters label {
+  padding: 10px;
+  border-radius: 0.5rem;
+  background-color: #394246;
+}
+#page-bmselect .list-top .filters span {
+  display: block;
+}
+#page-bmselect .list-top .filters select {
+  font-size: 100%;
+  padding: 8px;
+  border: none;
+  background: none;
+}
+#page-bmselect .list-top .filters option {
+  background-color: #22282a;
+}
+#page-bmselect .list-top .filters option:checked {
+  background-color: #394246;
+}
+#page-bmselect .list-top .filters option:hover {
+  background-color: #4c90b2;
 }
 #page-bmselect .list {
   position: absolute;
