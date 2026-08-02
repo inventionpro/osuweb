@@ -1,5 +1,5 @@
 function columnColor(idx, total) {
-  if (total<=10) return window.gameplayConstants.mania.colors[[
+  if (total<=10) return window.gameplayConstants[3].colors[[
     [],
     ['yellow'],
     ['green','cyan'],
@@ -12,12 +12,12 @@ function columnColor(idx, total) {
     ['purple','pink','orange','yellow','special','yellow','orange','pink','purple'],
     ['purple','pink','orange','yellow','green','cyan','yellow','orange','pink','purple']
   ][total][idx]];
-  if (total%2===1&&idx===Math.floor(total/2)) return window.gameplayConstants.mania.colors.special;
-  return window.gameplayConstants.mania.colors[['yellow','orange','pink','purple','cyan','green'][idx%6]];
+  if (total%2===1&&idx===Math.floor(total/2)) return window.gameplayConstants[3].colors.special;
+  return window.gameplayConstants[3].colors[['yellow','orange','pink','purple','cyan','green'][idx%6]];
 }
 
 window.modeHandelers[3] = (ctx, osu, time, delta)=>{
-  let track = window.gameplayConstants.mania.trackWidth;
+  let track = window.gameplayConstants[3].trackWidth;
   let left = window.innerWidth/2-Math.ceil(osu.CS/2)*track;
 
   // Tracks

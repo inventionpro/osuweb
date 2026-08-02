@@ -7,28 +7,37 @@ window.modeHandelers = [];
 window.modeInputHandelers = [];
 window.modeConverters = [ [], [], [], [] ];
 window.gameplayData = {};
-window.gameplayConstants = {
+window.gameplayConstants = [
   // Osu
-  osu: {
+  {
     keybinds: {},
-    comboManiaStyle: false
+    comboManiaStyle: false,
+    gameplayData: {
+      comboNum: 0
+    }
   },
   // Taiko
-  taiko: {
+  {
     keybinds: {},
-    comboManiaStyle: false
+    comboManiaStyle: false,
+    gameplayData: {}
   },
   // Catch
-  catch: {
+  {
     keybinds: {
       ArrowLeft: 'left',
       ArrowRight: 'right',
       Shift: 'dash'
     },
-    comboManiaStyle: false
+    comboManiaStyle: false,
+    gameplayData: {
+      x: 0,
+      pressed: {},
+      dashframes: 4
+    }
   },
   // Mania
-  mania: {
+  {
     keybinds: {
       '1k': {
         '1': ' '
@@ -85,6 +94,7 @@ window.gameplayConstants = {
       // TODO: Handle oob keys ^, add 9k 10k and n+n
     },
     comboManiaStyle: true,
+    gameplayData: {},
     trackWidth: 80,
     colors: {
       special: '#a96aff',
@@ -96,8 +106,7 @@ window.gameplayConstants = {
       green: '#64c05c'
     }
   }
-};
-const NumToMode = ['osu','taiko','catch','mania'];
+];
 window.gameToScreenPixel = (p,_)=>p;
 
 window.PFMapFileCache = {};
@@ -153,7 +162,7 @@ async function PFUpdate(osu) {
   window.modeHandelers[window.mode]?.(PFCTX, osu, time, delta);
 
   // Combo number
-  if (window.gameplayConstants[NumToMode[window.mode]].comboManiaStyle) {
+  if (window.gameplayConstants[window.mode].comboManiaStyle) {
     PFCTX.fillStyle = '#fff';
     PFCTX.font = 'bold 32px Comfortaa, Arial, sans-serif';
     let txtmetric = PFCTX.measureText(window.gameplayData.combo);
@@ -235,18 +244,12 @@ function playMap(id) {
       note: 0,
       comboColor: 0,
       score: 0,
-      combo: 0
+      combo: 0,
+      ...window.gameplayConstants[window.mode].gameplayData
     };
-    if (window.mode===0) {
-      window.gameplayData.comboNum = 0;
-    } else if (window.mode===2) {
-      window.gameplayData.x = 0;
-      window.gameplayData.pressed = {};
-      window.gameplayData.dashframes = 4;
-    }
     // Input handeling
     if (window.modeInputHandelers[window.mode]) {
-      let keybind = window.gameplayConstants[NumToMode[window.mode]].keybinds;
+      let keybind = window.gameplayConstants[window.mode].keybinds;
       window.onkeydown = (evt)=>{
         if (!keybind[evt.key]) return;
         window.modeInputHandelers[window.mode](true, keybind[evt.key]);

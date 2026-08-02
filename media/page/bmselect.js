@@ -152,11 +152,10 @@ window.BMSelectOpen = ()=>{
         if (set.beatmaps[window.mode].length) return true;
         return set.beatmaps.filter((_,i)=>set.beatmaps[i].length>0&&!!window.modeConverters[i][window.mode]).length>0;
       });
-    console.log(setreq.result, sets);
 
     let lastResults = '';
     let searchInput = BMSListop.querySelector('.search input');
-    searchInput.oninput = ()=>{
+    function search() {
       let query = searchInput.value.toLowerCase();
       let newSet = sets
         .filter(set=>{
@@ -167,9 +166,11 @@ window.BMSelectOpen = ()=>{
       if (lastResults===JSON.stringify(newSet)) return;
       lastResults = JSON.stringify(newSet);
       BMShowList(newSet);
-    };
-    BMShowConverted.onchange = searchInput.oninput;
-    searchInput.oninput();
+    }
+    searchInput.oninput = search;
+    BMShowConverted.onchange = search;
+    BMSorting.onchange = search;
+    search();
 
     let top = 0;
     function animateScroll() {
