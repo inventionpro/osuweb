@@ -105,17 +105,23 @@ function parseOsu(contents) {
   });
   bm.events.sort((a,b)=>a.start===b.start?a.type-b.type:a.start-b.start);
 
+  let lastUninherited = 0;
   bm.timingPoints = sections.TimingPoints.map(tp=>{
     let parts = tp.split(',');
     let effects = Number(parts[7]);
+    let beatLength = Number(parts[1]);
+    if (parts[6]==='1') {
+      lastUninherited = beatLength;
+    } else {
+      beatLength = lastUninherited+(-100/beatLength);
+    }
     return {
       time: Number(parts[0]),
-      beatLength: Number(parts[1]),
+      beatLength,
       meter: Number(parts[2]),
       sampleSet: [bm.sampleSet,'Normal','Soft','Drum'][Number(parts[3])]??bm.sampleSet,
       sampleIndex: Number(parts[4]||0),
       volume: Number(parts[5]||100),
-      inherited: parts[6]!=='1',
       effects: {
         kiai: (effects&1)!==0,
         skipFirst: (effects&8)!==0
@@ -137,6 +143,7 @@ function parseOsu(contents) {
     .map(ho=>ho.split(','))
     .toSorted((a,b)=>Number(a[2])-Number(b[2]))
     .map(ho=>{
+      let time = Number(ho[2]);
       let typeb = Number(ho[3]);
       let type = typeb&2?'slider':(typeb&8?'spinner':(typeb&128?'hold':'circle'));
       let hitsound = {
@@ -149,9 +156,13 @@ function parseOsu(contents) {
       switch(type) {
         case 'slider':
           extra.type = ho[5].split('|')[0];
-          extra.points = ho[5].split('|').slice(1).map(p=>p.split(':').map(pp=>Number(pp))),
+          extra.points = ho[5].split('|').slice(1).map(p=>p.split(':').map(pp=>Number(pp)));
+          if (extra.type==='P'&&extra.points.length>2) extra.type = 'B';
           extra.slides = Number(ho[6]);
           extra.length = Number(ho[7]);
+          extra.duration = extra.length
+            /(bm.sliderMult*100)
+            *bm.timingPoints.findLast(tm=>tm.time<=time).beatLength;
           // TODO: Edge sounds and sets
           //extra.edgeSounds = ho[8];
           //extra.edgeSets = ho[9];
@@ -164,7 +175,7 @@ function parseOsu(contents) {
       return {
         x: Number(ho[0]),
         y: Number(ho[1]),
-        time: Number(ho[2]),
+        time,
         type,
         newCombo: (typeb&4)!==0,
         comboSkip: (typeb&112)>>>4,
@@ -176,7 +187,7 @@ function parseOsu(contents) {
 
   let lastObject = bm.objects.slice(-1)[0];
   // TODO: Handle sliders and circle
-  bm.duration = ['spinner','hold'].includes(lastObject.type)?lastObject.extra.end:lastObject.time;
+  bm.duration = ['spinner','hold'].includes(lastObject.type)?lastObject.extra.end:lastObject.time+(lastObject.type==='slider'?lastObject.extra.duration*lastObject.extra.slides:0);
 
   return bm;
 }

@@ -12,7 +12,9 @@ window.modeHandelers[0] = (ctx, osu, time)=>{
     }
 
     if (obj.time-time>window.gameplayData.preempt) break;
-    if (obj.time-time<-50) {
+    if (obj.type==='circle'?obj.time-time<-50:
+      obj.type==='slider'?obj.time+obj.extra.duration*obj.extra.slides<time:
+      obj.extra.end<time) {
       window.gameplayData.note++;
       window.gameplayData.comboColor = comboColor;
       window.gameplayData.comboNum = comboNum;
@@ -35,10 +37,10 @@ window.modeHandelers[0] = (ctx, osu, time)=>{
     };
 
     if (obj.type==='slider') {
+      ctx.lineCap = 'round';
       let points = obj.extra.points.map(point=>[window.gameToScreenPixel(point[0], 'w'),window.gameToScreenPixel(point[1], 'h')]);
       switch(obj.extra.type) {
         case 'B': // Bezier
-          ctx.lineCap = 'round';
           ctx.strokeStyle = `rgb(${osu.colors.combo[comboColor]})`;
           ctx.lineWidth = (radius-10)*2;
           ctx.beginPath();
@@ -52,6 +54,25 @@ window.modeHandelers[0] = (ctx, osu, time)=>{
           ctx[points.length===3?'bezierCurveTo':'quadraticCurveTo'](...points.flat());
           ctx.stroke();
           // TODO: ticks and going back
+          break;
+        case 'C':
+          break;
+        case 'L':
+          ctx.strokeStyle = `rgb(${osu.colors.combo[comboColor]})`;
+          ctx.lineWidth = (radius-10)*2;
+          ctx.beginPath();
+          ctx.moveTo(w, h);
+          points.forEach(pt=>ctx.lineTo(...pt));
+          ctx.stroke();
+          ctx.strokeStyle = `rgb(${darkenRGB(osu.colors.combo[comboColor], 0.15)})`;
+          ctx.lineWidth = (radius-22)*2;
+          ctx.beginPath();
+          ctx.moveTo(w, h);
+          points.forEach(pt=>ctx.lineTo(...pt));
+          ctx.stroke();
+          // TODO: ticks and going back
+          break;
+        case 'P':
           break;
         // TODO: Other slider types
       }
