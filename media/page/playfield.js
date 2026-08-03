@@ -1,4 +1,6 @@
 const PlayfieldPage = document.getElementById('page-playfield');
+const PFImg = PlayfieldPage.querySelector('img');
+const PFVideo = PlayfieldPage.querySelector('video');
 const PFCanvas = PlayfieldPage.querySelector('canvas');
 let PFCTX;
 let PFRun = false;
@@ -136,18 +138,40 @@ async function PFUpdate(osu) {
   let delta = now-PFLastTime;
   PFLastTime = now;
 
+  // Mode specific code
+  window.modeHandelers[window.mode]?.(PFCTX, osu, time, delta);
+
   // Events
-  let events = osu.events.filter(event=>time>event.start);
-  events.forEach(async(evt)=>{
-    if (evt.type===0) {
-      // BG Image
-      if (window.PFMapFileCache[evt.extra.file]&&!window.PFMapFileCache['-'+evt.extra.file]) window.PFMapFileCache['-'+evt.extra.file] = await createImageBitmap(new Blob([window.PFMapFileCache[evt.extra.file]]));
-      PFCTX.drawImage(window.PFMapFileCache['-'+evt.extra.file], window.gameToScreenPixel(evt.extra.x), window.gameToScreenPixel(evt.extra.y), PFCanvas.width, PFCanvas.height);
-    } else if (evt.type===2) {
-      // Break
-      if (time<evt.start||time>evt.extra.end) return;
-      let remain = evt.extra.end-time;
-      let size = 150*remain/(evt.extra.end-evt.start);
+  for (let i=window.gameplayData.event; i<osu.events.length; i++) {
+    let event = osu.events[i];
+    if (event.start>time) break;
+    if ([0,1].includes(event.type)) { // BG Image/Video
+      // TODO: Handle taiko
+      window.gameplayData.event++;
+      let img = event.type===0;
+      let elem = img?PFImg:PFVideo;
+      elem[img?'onload':'oncanplaythrough'] = ()=>{
+        elem[img?'onload':'oncanplaythrough'] = ()=>{};
+        let widerAspect = (elem.naturalWidth??elem.videoWidth)/(elem.naturalHeight??elem.videoHeight) > window.innerWidth/window.innerHeight;
+        elem.style.width = widerAspect?'auto':'100%';
+        elem.style.height = widerAspect?'100%':'auto';
+        elem.style.display = '';
+        if (!img) {
+          elem.currentTime = (time-event.start)/1000;
+          elem.play();
+        }
+      };
+      elem.src = URL.createObjectURL(new Blob([window.PFMapFileCache[event.extra.file]]));
+      elem.style.setProperty('--x', window.gameToScreenPixel(event.extra.x)+'px');
+      elem.style.setProperty('--y', window.gameToScreenPixel(event.extra.y)+'px');
+      window.gameplayData.eventCleanup.push(elem);
+    } else if (event.type===2) { // Break
+      if (time>event.extra.end) {
+        window.gameplayData.event++;
+        continue;
+      }
+      let remain = event.extra.end-time;
+      let size = 150*remain/(event.extra.end-event.start);
       PFCTX.fillStyle = 'white';
       PFCTX.beginPath();
       PFCTX.roundRect(window.gameToScreenPixel(256, 'w')-size, window.gameToScreenPixel(192, 'h')-5, size*2, 10, 5);
@@ -156,10 +180,7 @@ async function PFUpdate(osu) {
       let txtmetric = PFCTX.measureText(Math.ceil(remain/1000));
       PFCTX.fillText(Math.ceil(remain/1000), window.gameToScreenPixel(256, 'w')-txtmetric.width/2, window.gameToScreenPixel(192, 'h')-30);
     }
-  });
-
-  // Mode specific code
-  window.modeHandelers[window.mode]?.(PFCTX, osu, time, delta);
+  }
 
   // Combo number
   if (window.gameplayConstants[window.mode].comboManiaStyle) {
@@ -200,6 +221,15 @@ async function PFUpdate(osu) {
   // Schedule next frame
   if (time>osu.duration) {
     PFRun = false;
+    window.gameplayData.eventCleanup.forEach(elem=>{
+      URL.revokeObjectURL(elem.src);
+      elem.src = '';
+      elem.style.display = 'none';
+      elem.style.width = '';
+      elem.style.height = '';
+      elem.style.removeProperty('--x');
+      elem.style.removeProperty('--y');
+    });
     // TODO: Results screen
     changePage('bmselect');
   }
@@ -235,12 +265,17 @@ function playMap(id) {
       // Preload bg and video files
       if ([0,1].includes(osu.events[i].type)) await PFGetMapFile(osu.events[i].extra.file, osu.setid);
     };
-    PFCTX = PFCanvas.getContext('2d');
+    PFCTX = PFCanvas.getContext('2d', {
+      alpha: true,
+      desynchronized: true // equivalent of VSync off TODO: Worth it?
+    });
     PFRun = true;
     PFResize();
     window.onresize = PFResize;
     // Init game data
     window.gameplayData = {
+      event: 0,
+      eventCleanup: [],
       note: 0,
       comboColor: 0,
       score: 0,

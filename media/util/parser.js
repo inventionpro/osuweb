@@ -169,7 +169,7 @@ function parseOsu(contents) {
           break;
         case 'spinner':
         case 'hold':
-          extra.end = Number(ho[5]);
+          extra.end = Number(ho[5].split(':')[0]);
           break;
       }
       return {

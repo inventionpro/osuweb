@@ -703,9 +703,25 @@ svg {
   }
 }
 
+#page-playfield {
+  overflow: hidden;
+  position: relative;
+}
 #page-playfield canvas {
+  position: relative;
   width: 100dvw;
   height: 100dvh;
+  z-index: 1;
+}
+#page-playfield img, #page-playfield video {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: auto;
+  height: 100%;
+  min-width: 100%;
+  min-height: 100%;
+  transform: translate(-50%, -50%) translate(var(--x), var(--y));
 }
 
 .scrollbar {
