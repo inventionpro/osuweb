@@ -1,4 +1,24 @@
-window.modeHandelers[2] = (ctx, osu, time, delta)=>{
+window.modeInfo[2] = {
+  label: 'OSU!Catch',
+  icon: '<svg width="128" height="128" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="6" width="116" height="116" rx="58" fill="none" stroke-width="12"/><rect x="47" y="34" width="20" height="20" rx="10"/><rect x="47" y="73" width="20" height="20" rx="10"/><rect x="70" y="53.5" width="20" height="20" rx="10"/></svg>',
+  sound: 'assets/sounds/select-catch.wav'
+};
+
+window.gameplayConstants[2] = {
+  keybinds: {
+    ArrowLeft: 'left',
+    ArrowRight: 'right',
+    Shift: 'dash'
+  },
+  comboManiaStyle: false,
+  gameplayData: {
+    x: 0,
+    pressed: {},
+    dashframes: 4
+  }
+};
+
+window.modeHandlers[2] = (ctx, osu, time, delta)=>{
   let line = window.gameToScreenPixel(365, 'h');
   let radius = window.gameToScreenPixel(45-4.48*osu.CS); // TODO: Figure sizing for catch
 
@@ -56,7 +76,7 @@ window.modeHandelers[2] = (ctx, osu, time, delta)=>{
   }
 };
 
-window.modeInputHandelers[2] = (press, key)=>{
+window.modeInputHandlers[2] = (press, key)=>{
   window.gameplayData.pressed[key] = press;
 };
 

@@ -1,4 +1,18 @@
-window.modeHandelers[0] = (ctx, osu, time)=>{
+window.modeInfo[0] = {
+  label: 'OSU!',
+  icon: '<svg width="128" height="128" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="6" width="116" height="116" rx="58" fill="none" stroke-width="12"/><rect x="23" y="23" width="82" height="82" rx="41"/></svg>',
+  sound: 'assets/sounds/select-osu.wav'
+};
+
+window.gameplayConstants[0] = {
+  keybinds: {},
+  comboManiaStyle: false,
+  gameplayData: {
+    comboNum: 0
+  }
+};
+
+window.modeHandlers[0] = (ctx, osu, time)=>{
   window.gameplayData.preempt ??= osu.AR<5?1200+120*(5-osu.AR):(osu.AR===5?1200:1200-150*(osu.AR-5));
   window.gameplayData.preemptthird ??= window.gameplayData.preempt/3;
   let comboColor = window.gameplayData.comboColor;

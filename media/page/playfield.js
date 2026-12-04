@@ -5,110 +5,12 @@ const PFCanvas = PlayfieldPage.querySelector('canvas');
 let PFCTX;
 let PFRun = false;
 
-window.modeHandelers = [];
-window.modeInputHandelers = [];
-window.modeConverters = [ [], [], [], [] ];
+window.modeInfo = [];
 window.gameplayData = {};
-window.gameplayConstants = [
-  // Osu
-  {
-    keybinds: {},
-    comboManiaStyle: false,
-    gameplayData: {
-      comboNum: 0
-    }
-  },
-  // Taiko
-  {
-    keybinds: {},
-    comboManiaStyle: false,
-    gameplayData: {}
-  },
-  // Catch
-  {
-    keybinds: {
-      ArrowLeft: 'left',
-      ArrowRight: 'right',
-      Shift: 'dash'
-    },
-    comboManiaStyle: false,
-    gameplayData: {
-      x: 0,
-      pressed: {},
-      dashframes: 4
-    }
-  },
-  // Mania
-  {
-    keybinds: {
-      '1k': {
-        '1': ' '
-      },
-      '2k': {
-        '1': 'f',
-        '2': 'j'
-      },
-      '3k': {
-        '1': 'f',
-        '2': ' ',
-        '3': 'j'
-      },
-      '4k': {
-        '1': 'd',
-        '2': 'f',
-        '3': 'j',
-        '4': 'k'
-      },
-      '5k': {
-        '1': 'd',
-        '2': 'f',
-        '3': ' ',
-        '4': 'j',
-        '5': 'k'
-      },
-      '6k': {
-        '1': 's',
-        '2': 'd',
-        '3': 'f',
-        '4': 'j',
-        '5': 'k',
-        '6': 'l'
-      },
-      '7k': {
-        '1': 's',
-        '2': 'd',
-        '3': 'f',
-        '4': ' ',
-        '5': 'j',
-        '6': 'k',
-        '7': 'l'
-      },
-      '8k': {
-        '1': 'a',
-        '2': 's',
-        '3': 'd',
-        '4': 'f',
-        '5': 'j',
-        '6': 'k',
-        '7': 'l',
-        '8': 'ñ'
-      }
-      // TODO: Handle oob keys ^, add 9k 10k and n+n
-    },
-    comboManiaStyle: true,
-    gameplayData: {},
-    trackWidth: 80,
-    colors: {
-      special: '#a96aff',
-      yellow: '#ffc528',
-      orange: '#fc6d01',
-      pink: '#d5235a',
-      purple: '#cb3cec',
-      cyan: '#48c6ff',
-      green: '#64c05c'
-    }
-  }
-];
+window.gameplayConstants = [];
+window.modeHandlers = [];
+window.modeInputHandlers = [];
+window.modeConverters = [ [], [], [], [] ];
 window.gameToScreenPixel = (p,_)=>p;
 
 window.PFMapFileCache = {};
@@ -139,7 +41,7 @@ async function PFUpdate(osu) {
   PFLastTime = now;
 
   // Mode specific code
-  window.modeHandelers[window.mode]?.(PFCTX, osu, time, delta);
+  window.modeHandlers[window.mode]?.(PFCTX, osu, time, delta);
 
   // Events
   for (let i=window.gameplayData.event; i<osu.events.length; i++) {
@@ -283,15 +185,15 @@ function playMap(id) {
       ...window.gameplayConstants[window.mode].gameplayData
     };
     // Input handeling
-    if (window.modeInputHandelers[window.mode]) {
+    if (window.modeInputHandlers[window.mode]) {
       let keybind = window.gameplayConstants[window.mode].keybinds;
       window.onkeydown = (evt)=>{
         if (!keybind[evt.key]) return;
-        window.modeInputHandelers[window.mode](true, keybind[evt.key]);
+        window.modeInputHandlers[window.mode](true, keybind[evt.key]);
       };
       window.onkeyup = (evt)=>{
         if (!keybind[evt.key]) return;
-        window.modeInputHandelers[window.mode](false, keybind[evt.key]);
+        window.modeInputHandlers[window.mode](false, keybind[evt.key]);
       };
     }
     // Start audio

@@ -166,17 +166,21 @@ function changeMode(mode) {
   document.querySelector('.modes button[selected]').removeAttribute('selected');
   btn.setAttribute('selected', true);
   if (currentPage==='bmselect') window.BMSelectOpen();
-  let audio = new Audio(`assets/sounds/select-${btn.getAttribute('data-name')}.wav`);
+  let audio = new Audio(window.modeInfo[mode].sound);
   audio.oncanplay = audio.play;
   audio.onended = audio.remove;
 }
-document.querySelectorAll('.modes button')
-  .forEach(btn=>{
-    btn.onclick = ()=>{
-      let mode = Number(btn.getAttribute('data-mode'));
-      changeMode(mode);
-    };
-  });
+window.addEventListener('DOMContentLoaded', ()=>{
+  document.querySelector('.modes').innerHTML = window.modeInfo
+    .map((mode, idx)=>`<button data-mode="${idx}" aria-label="${mode.label}" title="${mode.label}"${idx===0?' selected':''}>${mode.icon}</button>`)
+    .join('');
+  document.querySelectorAll('.modes button')
+    .forEach(btn=>{
+      btn.onclick = ()=>{
+        changeMode(Number(btn.getAttribute('data-mode')));
+      };
+    });
+});
 
 function showTopBar(show) {
   document.getElementById('topbar').classList[show?'remove':'add']('hidden');

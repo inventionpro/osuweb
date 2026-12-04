@@ -1,4 +1,16 @@
-window.modeHandelers[1] = (ctx, osu, time, delta)=>{
+window.modeInfo[1] = {
+  label: 'OSU!Taiko',
+  icon: '<svg width="128" height="128" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="6" width="116" height="116" rx="58" fill="none" stroke-width="12"/><rect x="30" y="30" width="68" height="68" rx="34" fill="none" stroke-width="14"/><line x1="64" y1="31" x2="64" y2="97" fill="none" stroke-width="12"/></svg>',
+  sound: 'assets/sounds/select-taiko.wav'
+};
+
+window.gameplayConstants[1] = {
+  keybinds: {},
+  comboManiaStyle: false,
+  gameplayData: {}
+};
+
+window.modeHandlers[1] = (ctx, osu, time, delta)=>{
   let section = window.gameToScreenPixel(384/3);
 
   if (!window.gameplayData.swellGradient) {
@@ -59,4 +71,4 @@ window.modeHandelers[1] = (ctx, osu, time, delta)=>{
   }
 };
 
-window.modeInputHandelers[1] = (press, key)=>{};
+window.modeInputHandlers[1] = (press, key)=>{};

@@ -448,6 +448,7 @@ svg {
 #page-bmselect .info .title {
   display: block;
   font-size: 150%;
+  text-box-trim: trim-both;
   margin: 5px 0px;
 }
 #page-bmselect .info .mapinfo {
@@ -466,8 +467,8 @@ svg {
   background-color: #1e2224;
 }
 #page-bmselect .info .mapinfo div:nth-child(1) {
-  margin-left: -20px;
-  padding-left: 20px;
+  margin-left: -2dvw;
+  padding-left: 2dvw;
 }
 #page-bmselect .list-top {
   position: absolute;
@@ -619,7 +620,7 @@ svg {
   --extra: 0px;
   margin-top: 6px;
 }
-#page-bmselect .list .set span {
+#page-bmselect .list .set b, #page-bmselect .list .set span {
   text-box-trim: trim-both;
 }
 #page-bmselect .list .maps {
