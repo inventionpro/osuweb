@@ -1,9 +1,10 @@
 // Beatmaps
 let BMirror = Mino;
+/*Nerinyan down?
 Mino.health()
   .catch(_=>{
     BMirror = Nerinyan;
-  });
+  });*/
 
 // Indexed DB
 let dbRequest = indexedDB.open('data', 1);
@@ -47,7 +48,7 @@ function openMModal(mid) {
         file = new Uint8Array(file);
         fflate.unzip(file, (err, files) => {
           if (err) {
-            alert('Could not load beatmap');
+            alert('Could not load mapset');
             return;
           }
           let tx = db.transaction(['mapset','map','mapsetfiles'], 'readwrite');
@@ -186,6 +187,41 @@ function showTopBar(show) {
   document.getElementById('topbar').classList[show?'remove':'add']('hidden');
   document.getElementById('topbar')[show?'removeAttribute':'setAttribute']('inert','');
 }
+
+// Dropped map files get added
+document.body.ondragover = (evt)=>evt.preventDefault();
+document.body.ondrop = (evt)=>{
+  evt.preventDefault();
+  Array.from(evt.dataTransfer.files)
+    .filter(file=>file.name.endsWith('.osz'))
+    .forEach(async(file)=>{
+      let map = new Uint8Array(await file.arrayBuffer());
+      fflate.unzip(map, async(err, files) => {
+        if (err) {
+          alert('Could not load mapset '+file.name);
+          return;
+        }
+        let measure = parseOsu(new TextDecoder().decode(Object.entries(files)
+          .filter(file=>file[0].endsWith('.osu'))[0][1].buffer));
+        measure = await BMirror.getSet(measure.setid);
+
+        let tx = db.transaction(['mapset','map','mapsetfiles'], 'readwrite');
+        let setstore = tx.objectStore('mapset');
+        let mapstore = tx.objectStore('map');
+        let filestore = tx.objectStore('mapsetfiles');
+        setstore.put(measure, measure.id.toString());
+        Object.entries(files)
+          .forEach((file)=>{
+            if (file[0].endsWith('.osu')) {
+              let decode = new TextDecoder().decode(file[1].buffer);
+              mapstore.put(decode, parseOsuID(decode));
+            } else {
+              filestore.put(file[1], measure.id+'-'+file[0]);
+            }
+          });
+      });
+    });
+};
 
 /* -- Main Page -- */
 const MainPage = document.getElementById('page-main');

@@ -46,6 +46,34 @@ const Mino = {
     res.forEach(b=>BMSCache.set(b.id, b));
     return res;
   },
+  getSet: async(id)=>{
+    if (BMSCache.has(Number(id))) return BMSCache.get(Number(id));
+    let m2m = { osu: 0, taiko: 1, fruits: 2, mania: 3 };
+    let bbFormat = (bm)=>{return {
+      id: bm.id,
+      mode: m2m[bm.mode],
+      convert: bm.convert,
+      bpm: bm.bpm,
+      difficulty: bm.difficulty_rating,
+      version: bm.version,
+      mapper: bm.owners?bm.owners[0].username:bm.user_id
+    }};
+    let set = await proxyfetch(`https://catboy.best/api/v2/s/${id}`);
+    BMSCache.set(set.id, {
+      id: set.id,
+      cover: `https://assets.ppy.sh/beatmaps/${set.id}/covers/list.jpg`,
+      title: set.title_unicode,
+      artist: set.artist_unicode,
+      favs: set.favourite_count,
+      plays: set.play_count,
+      ranked: set.ranked_date,
+      status: set.status,
+      video: set.video,
+      mappers: Array.from(new Set(set.beatmaps.map(bb=>bb.owners?bb.owners.map(o=>o.username):bb.user_id).flat(2))),
+      beatmaps: Object.keys(m2m).map(t=>set.beatmaps.filter(bb=>bb.mode===t).toSorted((a,b)=>a.difficulty_rating-b.difficulty_rating).map(bbFormat))
+    });
+    return BMSCache.get(set.id);
+  },
   download: async(id, video=true)=>{
     return await proxyfetch(`https://catboy.best/d/${id}${video?'':'n'}`, {}, false, 'arrayBuffer');
   }
@@ -97,6 +125,7 @@ const Nerinyan = {
     res.forEach(b=>BMSCache.set(b.id, b));
     return res;
   },
+  getSet: async(id)=>{},
   download: async(id, video=true)=>{
     return await proxyfetch(`https://api.nerinyan.moe/d/${id}?noVideo=${!video}`, {}, false, 'arrayBuffer');
   }
