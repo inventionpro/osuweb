@@ -139,6 +139,7 @@ function parseOsu(contents) {
       .map(c=>c[1])
   };
 
+  let sliderFactor = 1/(bm.sliderMult*100);
   bm.objects = sections.HitObjects
     .map(ho=>ho.split(','))
     .toSorted((a,b)=>Number(a[2])-Number(b[2]))
@@ -160,9 +161,7 @@ function parseOsu(contents) {
           if (extra.type==='P'&&extra.points.length>2) extra.type = 'B';
           extra.slides = Number(ho[6]);
           extra.length = Number(ho[7]);
-          extra.duration = extra.length
-            /(bm.sliderMult*100)
-            *bm.timingPoints.findLast(tm=>tm.time<=time).beatLength;
+          extra.duration = extra.length*sliderFactor*bm.timingPoints.findLast(tm=>tm.time<=time).beatLength;
           // TODO: Edge sounds and sets
           //extra.edgeSounds = ho[8];
           //extra.edgeSets = ho[9];
